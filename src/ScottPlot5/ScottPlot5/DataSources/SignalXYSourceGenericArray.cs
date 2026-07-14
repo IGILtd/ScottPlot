@@ -137,18 +137,24 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// </summary>
     public CoordinateRange GetRangeY(int index1, int index2)
     {
-        double min = NumericConversion.GenericToDouble(Ys, index1);
-        double max = NumericConversion.GenericToDouble(Ys, index1);
-
         var minIndex = Math.Min(index1, index2);
         var maxIndex = Math.Max(index1, index2);
+
+        double min = double.PositiveInfinity;
+        double max = double.NegativeInfinity;
 
         for (int i = minIndex; i <= maxIndex; i++)
         {
             double value = NumericConversion.GenericToDouble(Ys, i);
+            if (double.IsNaN(value))
+                continue; // NaN values indicate gaps in the signal and must not affect the range
+
             min = Math.Min(value, min);
             max = Math.Max(value, max);
         }
+
+        if (double.IsPositiveInfinity(min))
+            return new CoordinateRange(double.NaN, double.NaN); // every value in range was NaN
 
         return new CoordinateRange(min * YScale + YOffset, max * YScale + YOffset);
     }
