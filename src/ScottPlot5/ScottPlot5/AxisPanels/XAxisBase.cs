@@ -91,8 +91,6 @@ public abstract class XAxisBase : AxisBase, IXAxis
             Drawing.DrawDebugRectangle(rp.Canvas, rp.Paint, panelRect, labelPoint, LabelFontColor);
         }
 
-        LabelAlignment = Alignment.LowerCenter;
-
         rp.CanvasState.Save();
 
         if (ClipLabel)

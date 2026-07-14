@@ -7,5 +7,6 @@ public class TopAxis : XAxisBase, IXAxis
     public TopAxis()
     {
         TickGenerator = new TickGenerators.NumericAutomatic();
+        LabelAlignment = Alignment.UpperCenter;
     }
 }
