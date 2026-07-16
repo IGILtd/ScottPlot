@@ -142,17 +142,24 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// </summary>
     private CoordinateRange GetRangeY(int index1, int index2)
     {
-        double min = Ys[index1];
-        double max = Ys[index1];
-
         var minIndex = Math.Min(index1, index2);
         var maxIndex = Math.Max(index1, index2);
 
+        double min = double.PositiveInfinity;
+        double max = double.NegativeInfinity;
+
         for (int i = minIndex; i <= maxIndex; i++)
         {
-            min = Math.Min(Ys[i], min);
-            max = Math.Max(Ys[i], max);
+            double value = Ys[i];
+            if (double.IsNaN(value))
+                continue; // NaN values indicate gaps in the signal and must not affect the range
+
+            min = Math.Min(value, min);
+            max = Math.Max(value, max);
         }
+
+        if (double.IsPositiveInfinity(min))
+            return new CoordinateRange(double.NaN, double.NaN); // every value in range was NaN
 
         return new CoordinateRange(min * YScale + YOffset, max * YScale + YOffset);
     }

@@ -329,4 +329,58 @@ internal class SignalTests
         plt.Axes.SetLimits(sig.GetAxisLimits().WithPan(100_000, -100_000));
         plt.Should().RenderInMemoryWithoutThrowing();
     }
+
+    [Test]
+    public void Test_SignalXY_DoubleArray_AutoScale_IgnoresNaNGaps()
+    {
+        // NaN values indicate gaps in the signal and must not corrupt the computed axis limits
+
+        double[] xs = Generate.Consecutive(10);
+        double[] ys = [0, 1, 2, double.NaN, double.NaN, 3, 4, 5, 2, 1];
+
+        ScottPlot.Plot plt = new();
+        var sig = plt.Add.SignalXY(xs, ys);
+
+        AxisLimits limits = sig.GetAxisLimits();
+        Assert.That(limits.YRange.Min, Is.EqualTo(0));
+        Assert.That(limits.YRange.Max, Is.EqualTo(5));
+
+        plt.Should().RenderInMemoryWithoutThrowing();
+    }
+
+    [Test]
+    public void Test_SignalXY_GenericArray_AutoScale_IgnoresNaNGaps()
+    {
+        // NaN values indicate gaps in the signal and must not corrupt the computed axis limits
+
+        float[] xs = Generate.Consecutive(10).Select(x => (float)x).ToArray();
+        float[] ys = [0, 1, 2, float.NaN, float.NaN, 3, 4, 5, 2, 1];
+
+        ScottPlot.Plot plt = new();
+        var sig = plt.Add.SignalXY(xs, ys);
+
+        AxisLimits limits = sig.GetAxisLimits();
+        Assert.That(limits.YRange.Min, Is.EqualTo(0));
+        Assert.That(limits.YRange.Max, Is.EqualTo(5));
+
+        plt.Should().RenderInMemoryWithoutThrowing();
+    }
+
+    [Test]
+    public void Test_SignalXY_GenericList_AutoScale_IgnoresNaNGaps()
+    {
+        // NaN values indicate gaps in the signal and must not corrupt the computed axis limits
+
+        List<double> xs = Generate.Consecutive(10).ToList();
+        List<double> ys = [0, 1, 2, double.NaN, double.NaN, 3, 4, 5, 2, 1];
+
+        ScottPlot.Plot plt = new();
+        var sig = plt.Add.SignalXY(xs, ys);
+
+        AxisLimits limits = sig.GetAxisLimits();
+        Assert.That(limits.YRange.Min, Is.EqualTo(0));
+        Assert.That(limits.YRange.Max, Is.EqualTo(5));
+
+        plt.Should().RenderInMemoryWithoutThrowing();
+    }
 }
